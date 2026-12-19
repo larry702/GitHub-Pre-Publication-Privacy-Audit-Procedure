@@ -1,6 +1,6 @@
 # GitHub Pre-Publication Privacy Audit Procedure
 
-**Revision:** P02  
+**Revision:** P03  
 **Revision date:** 19 December 2026  
 **Status:** Draft for review — not approved for publication  
 **Case study:** [GitHub Backup with Gickup](https://github.com/larry702/GitHub-Backup-with-Gickup), 18 December 2026
@@ -236,7 +236,7 @@ User returned:
 noreply@github.com
 ```
 
-Both permitted under the agreed policy. This was a targeted follow-up command, not a modified and rerun consolidated audit. The original classifier only recognised the users.noreply.github.com domain and therefore counted GitHub's system address as Other. No personal email found in these fields. For future use recognise the exact system address too. Do not print unknown addresses into a shareable report; inspect locally.
+Both email addresses were permitted under the publication privacy requirements established in [Section 2.0 — Decide what needs protecting](#20-decide-what-needs-protecting). This was a targeted follow-up command, not a modified and rerun consolidated audit. The original classifier only recognised the users.noreply.github.com domain and therefore counted GitHub's system address as Other. No personal email found in these fields. For future use recognise the exact system address too. Do not print unknown addresses into a shareable report; inspect locally.
 
 #### Decision and lesson
 
@@ -281,13 +281,69 @@ Persistence does not mean pursuing every possible technical problem. It means co
 
 The original investigation used Synology and Gickup because they were already available. The following reusable workflow does not require either. It is a proposed adaptation of the original investigation, not a separately executed audit.
 
-1. **Define your privacy requirements.** Decide which identities, addresses, credentials and other information may be published and which must remain private.
-2. **Obtain a current local copy.** Reuse a suitable mirror or create an authorised mirror clone using Git. For example, in a terminal with Git installed, run `git clone --mirror <repository-url> audit.git` (replace the placeholder with your repository URL). Keep the copy private and use existing authorised authentication; never embed credentials in the URL. Enter the mirror directory before running Git commands.
-3. **Verify the copy.** Use `git fsck --full`, `git log -1 --format="%h | %cs | %s"`, `git rev-list --all --count` and `git ls-tree -r --name-only HEAD`. Compare the commit and relevant refs with the intended publication state. Stop and investigate integrity errors or missing history.
-4. **Review identity and historical content.** Inspect author and committer names and emails locally using `git log --all --format="%an <%ae> | %cn <%ce>"`. Adapt the historical pattern checks in Section 4.1 to your environment and privacy policy. The Docker wrapper is specific to the original environment; the Git checks themselves can run wherever suitable Git and shell tools are available. Do not treat an empty result as proof of complete coverage; investigate errors and review matches privately.
-5. **Review material outside the text scan.** Inspect documents, screenshots, binary files and relevant GitHub-hosted content separately, including metadata where appropriate.
-6. **Resolve findings and verify the final revision.** Investigate unexpected results before deciding on corrective action. If a real credential is exposed, revoke or rotate it; removing it from a file alone is insufficient. Recheck affected material and any changes made since the audit.
-7. **Make and record the publication decision.** Record the revision examined, checks performed, outstanding limitations and acceptance decision. Keep raw sensitive evidence private. Do not publish while material privacy concerns remain unresolved.
+1. **Define your privacy requirements.**
+
+   Decide which identities, addresses, credentials and other information may be published and which must remain private.
+
+   As a recommended minimum, treat the following information as private:
+
+   - Actual internal and public IP addresses associated with your infrastructure.
+   - Private email addresses.
+   - API keys, access tokens and other authentication credentials.
+   - Passwords and recovery codes.
+   - Personal contact details and physical addresses.
+
+   This is a recommended starting point, not an exhaustive list. Adapt your privacy requirements to your own circumstances before beginning the audit.
+
+   Refer to [Section 2.0 — Decide what needs protecting](#20-decide-what-needs-protecting) for an example.
+
+2. **Obtain a current local copy.**
+
+   - Reuse a suitable mirror or create an authorised mirror clone using Git.
+   - In a terminal with Git installed, run `git clone --mirror <repository-url> audit.git` (replace the placeholder with your repository URL).
+   - Keep the copy private and use existing authorised authentication; never embed credentials in the URL.
+   - Enter the mirror directory before running Git commands.
+
+3. **Verify the copy.**
+
+   - `git fsck --full` — check repository integrity.
+   - `git log -1 --format="%h | %cs | %s"` — identify the latest HEAD commit.
+   - `git rev-list --all --count` — count reachable commits.
+   - `git ls-tree -r --name-only HEAD` — list current files.
+
+   Compare the commit and relevant refs with the intended publication state. Stop and investigate integrity errors or missing history.
+
+4. **Review identity and historical content.**
+
+   - Inspect author and committer names and emails locally using `git log --all --format="%an <%ae> | %cn <%ce>"`.
+   - Adapt the historical pattern checks in Section 4.1 to your environment and privacy policy.
+   - Investigate errors and review matches privately.
+
+   The Docker wrapper is specific to the original environment; the Git checks themselves can run wherever suitable Git and shell tools are available. Do not treat an empty result as proof of complete coverage.
+
+5. **Review material outside the text scan.**
+
+   Inspect the following separately, including metadata where appropriate:
+
+   - Documents, screenshots and other binary files.
+   - Relevant GitHub-hosted content.
+
+6. **Resolve findings and verify the final revision.**
+
+   - Investigate unexpected results before deciding on corrective action.
+   - If a real credential is exposed, revoke or rotate it; removing it from a file alone is insufficient.
+   - Recheck affected material and any changes made since the audit.
+
+7. **Make and record the publication decision.**
+
+   Record:
+
+   - The revision examined.
+   - Checks performed.
+   - Outstanding limitations.
+   - The acceptance decision.
+
+   Keep raw sensitive evidence private. Do not publish while material privacy concerns remain unresolved.
 
 For a first experiment, use a disposable repository containing invented test data rather than real credentials or personal information. Add a harmless marker, commit it, remove it in a later commit, and examine whether a history search still finds it. This illustrates why reviewing only the current files is insufficient. This exercise is suggested, not a test performed during the original investigation.
 
@@ -299,3 +355,4 @@ The stopping criterion is reasonable confidence against the defined privacy requ
 |---|---|---|
 | P01 | 19 December 2026 | First public-facing draft derived from the private R03 engineering record. No new audit execution. |
 | P02 | 19 December 2026 | Standardised section numbering, cross-referenced the Gickup installation guide and added a reusable audit workflow. No new audit execution. |
+| P03 | 19 December 2026 | Added privacy recommendations and internal policy cross-references; improved Section 7.0 readability. No new audit execution. |
