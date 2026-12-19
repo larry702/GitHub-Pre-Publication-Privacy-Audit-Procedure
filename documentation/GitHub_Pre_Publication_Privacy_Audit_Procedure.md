@@ -26,7 +26,7 @@ Git history matters because deleting a sensitive value from the current version 
 
 The investigation was deliberately limited to proportionate checks, with no new paid services or unnecessary credentials.
 
-## 3. First attempt — Windows PowerShell
+## 3. First attempt (it failed) — Windows PowerShell
 
 **Objective:** Obtain a local repository mirror for inspection. The command requires Git to be available in the PowerShell session and authorised access to the repository. The original attempt used a standard non-administrator session.
 
@@ -74,7 +74,7 @@ The objective was obtaining a usable repository mirror, not installing Git on Wi
 
 **Try it yourself (suggested, not executed here):** In a standard PowerShell session, use `Get-Command git -ErrorAction SilentlyContinue` to check availability. Interpret the result before attempting a clone. If available, use your own disposable repository and temporary directory, not the original project's repository. No installation is required for the prerequisite check.
 
-## 4. Reuse an existing repository mirror
+## 4. Reuse an existing repository mirror (success)
 
 Instead of installing or troubleshooting Git on Windows, I refreshed the existing Gickup backup using Synology DSM Task Scheduler. The existing Uptime Kuma monitor showed green, as reported at the time. This was evidence of the reported backup status, not proof that the intended commit was present. The commit was subsequently checked in the audit.
 
