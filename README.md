@@ -1,41 +1,66 @@
 # GitHub Pre-Publication Privacy Audit Procedure
 
-## Introduction
+**A practical approach to reviewing GitHub repositories before public release, developed through a real engineering investigation.**
+
+## Overview
 
 Before changing a GitHub repository from Private to Public, how can you establish reasonable confidence that it does not contain information you would prefer to keep private?
 
-This repository originated from a real engineering investigation undertaken before publishing my [GitHub Backup with Gickup](https://github.com/larry702/GitHub-Backup-with-Gickup) project.
+This project originated from a real engineering investigation undertaken before publishing [GitHub Backup with Gickup](https://github.com/larry702/GitHub-Backup-with-Gickup).
 
-During that investigation, an opportunity was recognised to capture the practical experience, original commands, actual results, unsuccessful approaches, engineering decisions and lessons learned for future use.
+The investigation was documented to preserve the practical experience, original commands, actual results, unsuccessful approaches, engineering decisions and lessons learned.
 
-## Purpose
+## Project Objectives
 
-This repository serves two complementary purposes:
+- Provide a practical, reusable and proportionate privacy audit procedure.
+- Identify potentially sensitive information before publication.
+- Examine current repository files and Git commit history.
+- Make effective use of existing software and infrastructure.
+- Develop engineering judgement through practical experience.
 
-1. Provide a practical, reusable and proportionate GitHub pre-publication privacy audit procedure.
-2. Teach engineering through practical experience wherever possible.
+The objective is reasonable publication privacy, not guaranteed anonymity.
+
+## Technical Documentation
+
+[**GitHub Pre-Publication Privacy Audit Procedure**](documentation/GitHub_Pre_Publication_Privacy_Audit_Procedure.md)
+
+The document follows the original investigation from its unsuccessful first attempt through to the publication decision.
+
+It covers:
+
+- Defining publication privacy requirements.
+- An unsuccessful Windows PowerShell approach.
+- Successful reuse of an existing repository mirror.
+- Consolidated repository integrity and privacy checks.
+- Investigation of unexpected results.
+- Publication acceptance criteria and known limitations.
+- Applying the procedure to your own repository.
+
+Synology and Gickup are not prerequisites for applying the general procedure.
 
 ## Learning Through Practical Experience
 
 Books and theory provide an important foundation, but they are no substitute for practical experience, persistence and experimentation.
 
-Rather than presenting only the finished technical solution, this repository explores how the investigation progressed, what problems were encountered, why particular decisions were made and what lessons can be applied to other engineering projects.
+Rather than presenting only the finished technical solution, this project explores how the investigation progressed, what problems were encountered and why particular engineering decisions were made.
 
-Readers are encouraged to reproduce suitable examples, examine their own results, question assumptions and develop their own engineering judgement.
-
-## What This Repository Explores
-
-- Identifying potentially sensitive information before publication.
-- Examining current repository files and Git commit history.
-- Reusing existing tools and infrastructure.
-- Interpreting successful, unsuccessful and unexpected results.
-- Determining whether further investigation is justified.
-- Recognising when sufficient verification has been completed.
-
-The objective is reasonable publication privacy, not guaranteed anonymity.
+Readers are encouraged to question assumptions, examine their own results and develop their own engineering judgement.
 
 ## Engineering Philosophy
 
-Keep the solution proportionate to the problem. Avoid unnecessary complexity, control scope creep and recognise when the original objective has been achieved.
+**What can I achieve with the resources I already have?**
 
-The ultimate objective is to help readers progress from writing working code to developing manageable, tested, documented and completed engineering projects.
+Before purchasing additional software or services, consider whether existing resources can achieve the objective.
+
+Keep solutions proportionate to the problem, avoid unnecessary complexity, control scope creep and recognise when the original objective has been achieved.
+
+## Repository Structure
+
+| Location | Purpose |
+|---|---|
+| README.md | Project introduction and navigation |
+| documentation/ | Technical privacy audit procedure and practical engineering lessons |
+
+## Related Project
+
+[GitHub Backup with Gickup](https://github.com/larry702/GitHub-Backup-with-Gickup) — the original project from which this privacy audit procedure was developed.
