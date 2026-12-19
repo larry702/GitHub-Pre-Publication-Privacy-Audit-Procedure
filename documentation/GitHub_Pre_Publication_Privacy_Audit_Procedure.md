@@ -26,13 +26,13 @@ Git history matters because deleting a sensitive value from the current version 
 
 One of the objectives was to avoid spending money on subscription services or specialist software to perform the privacy audit.
 
-Modern computers often contain software and tools whose capabilities extend well beyond the tasks for which we originally acquired them. Before purchasing additional software or services, it is worth asking a simple question:
+Modern computers often contain software and tools whose capabilities extend well beyond the tasks for which they were originally acquired. Before purchasing additional software or services, it is worth asking a simple question:
 
 **What can I achieve with the resources I already have?**
 
 This investigation adopted that approach by reusing existing software and infrastructure, performing proportionate checks and avoiding the creation of unnecessary access credentials.
 
-Our reuse of the Gickup container to perform a privacy audit is a practical demonstration of that principle. We acquired Gickup to back up repositories, but subsequently used its existing Git capabilities for an entirely different purpose.
+Our reuse of the Gickup container to perform a privacy audit is a practical demonstration of that principle. Gickup was acquired to back up repositories, but subsequently used its existing Git capabilities for an entirely different purpose.
 
 ## 3.0 First attempt (it failed) — Windows PowerShell
 
