@@ -1,6 +1,6 @@
 # GitHub Pre-Publication Privacy Audit Procedure
 
-**Revision:** P03  
+**Revision:** P04  
 **Revision date:** 19 December 2026  
 **Status:** Draft for review — not approved for publication  
 **Case study:** [GitHub Backup with Gickup](https://github.com/larry702/GitHub-Backup-with-Gickup), 18 December 2026
@@ -11,7 +11,7 @@ Before making my Gickup repository public, I wanted reasonable confidence that i
 
 Books and theory provide a foundation, but practical experience, persistence and experimentation develop engineering judgement. This account follows a real investigation, including an unsuccessful approach and an unexpected result. Consider what you would do at each decision point before reading the decision made in the project.
 
-The commands and outputs below are drawn from the original investigation. Example directory paths and an account identifier have been substituted for publication privacy; these substitutions were not executed. Other proposed improvements are explicitly identified as untested. Do not copy commands blindly into a production environment.
+The commands and outputs below are drawn from the original investigation. For publication privacy, sample directory paths and an account identifier have been substituted for their original values. The original Docker commands were successfully executed, but the commands containing these substitutions have not been tested. Readers must replace the sample paths with values appropriate to their own environment before executing the commands. The account identifier is a substitution in the displayed output, not a command parameter. Other proposed improvements are explicitly identified as untested. Do not copy commands blindly into a production environment.
 
 ## 2.0 Decide what needs protecting
 
@@ -24,7 +24,15 @@ The commands and outputs below are drawn from the original investigation. Exampl
 
 Git history matters because deleting a sensitive value from the current version of a file does not necessarily remove it from earlier commits. Documents and screenshots also require separate review because text searches do not reliably examine binary content.
 
-The investigation was deliberately limited to proportionate checks, with no new paid services or unnecessary credentials.
+One of the objectives was to avoid spending money on subscription services or specialist software to perform the privacy audit.
+
+Modern computers often contain software and tools whose capabilities extend well beyond the tasks for which we originally acquired them. Before purchasing additional software or services, it is worth asking a simple question:
+
+**What can I achieve with the resources I already have?**
+
+This investigation adopted that approach by reusing existing software and infrastructure, performing proportionate checks and avoiding the creation of unnecessary access credentials.
+
+Our reuse of the Gickup container to perform a privacy audit is a practical demonstration of that principle. We acquired Gickup to back up repositories, but subsequently used its existing Git capabilities for an entirely different purpose.
 
 ## 3.0 First attempt (it failed) — Windows PowerShell
 
@@ -84,14 +92,20 @@ For details of how the local mirror was established and maintained, refer to the
 
 ### 4.1 Consolidated repository audit
 
-PuTTY is the Windows terminal application; SSH (Secure Shell) is the connection protocol. The original session started on 18 December 2026 at 11:13:20. Connect to the DS1522+ using authorised credentials and Docker administrative access. Prerequisites: refreshed mirror, existing Gickup image, Docker, and correct repository path. The original session used:
+PuTTY is the Windows terminal application; SSH (Secure Shell) is the connection protocol. The original session started on 18 December 2026 at 11:13:20. Connect to the DS1522+ using authorised credentials and Docker administrative access. Prerequisites: refreshed mirror, existing Gickup image, Docker, and correct repository path. The original session used the following commands, with the directory path substituted for publication:
+
+**Note:** `/example/docker` represents the absolute directory path to your Docker environment. Replace it with the actual directory path on your equipment.
 
 ```bash
 sudo -i
 cd /example/docker
 ```
 
-A mistyped directory command preceded the successful `cd`; it did not affect the audit. A persistent root shell is not necessarily required; use only authorised privileges. Docker administrative access is powerful even with a read-only mount. Existing image supplies Git; container network disabled and repository mounted read-only. The image tag was already present; network isolation of the container does not prevent Docker itself pulling a missing image. Exact executed command (terminal prompts and wrapping removed):
+The `cd` command changes the current working directory. The leading `/` indicates that the path starts from the root of the filesystem. The `sudo -i` command starts a privileged login shell.
+
+A mistyped directory command preceded the successful `cd`; it did not affect the audit. A persistent root shell is not necessarily required; use only authorised privileges. Docker administrative access is powerful even with a read-only mount. Existing image supplies Git; container network disabled and repository mounted read-only. The image tag was already present; network isolation of the container does not prevent Docker itself pulling a missing image. Original executed command (directory path substituted; terminal prompts and wrapping removed):
+
+**Note:** `/example/gickup` represents the directory path to your Gickup installation. Replace it with the actual path on your equipment. If auditing a different repository, also replace the GitHub username and repository name accordingly. The `/repo:ro` portion mounts the repository at `/repo` inside the container with read-only access. The image tag identifies the image used in the original investigation; use an appropriate locally available image containing Git and the required shell tools.
 
 ```bash
 sudo docker run --rm \
@@ -214,7 +228,9 @@ No pattern matches or scan errors reported. Git fsck completed sufficiently for 
 
 Before reading the follow-up, consider whether one unclassified address proves a privacy breach. Would you repeat the entire audit, rewrite history, or examine the specific finding first?
 
-Exact executed command:
+Original executed command (directory path substituted):
+
+Use the same repository path and image substitutions described in Section 4.1.
 
 ```bash
 sudo docker run --rm \
@@ -229,7 +245,7 @@ sudo docker run --rm \
   '
 ```
 
-User returned:
+User returned (account identifier substituted):
 
 ```text
 [account-id]+larry702@users.noreply.github.com
@@ -273,7 +289,7 @@ For future reuse, improve error handling, count successfully checked commits, ch
 | One email address was unclassified | Investigate an unexpected result before assuming a defect. |
 | The investigation had limitations | Distinguish what was verified from what was assumed. |
 
-Try the prerequisite check in Section 3 on your own computer. If Git is available, a disposable local repository with invented, non-sensitive test data can be used to explore history and email metadata. This is a suggested exercise, not an additional test performed during the original investigation. Different environments may require different commands and permissions.
+Try the prerequisite check in Section 3.0 on your own computer. If Git is available, a disposable local repository with invented, non-sensitive test data can be used to explore history and email metadata. This is a suggested exercise, not an additional test performed during the original investigation. Different environments may require different commands and permissions.
 
 Persistence does not mean pursuing every possible technical problem. It means continuing towards the original objective, experimenting where useful, and recognising when the available evidence is sufficient to make a proportionate decision.
 
@@ -356,3 +372,4 @@ The stopping criterion is reasonable confidence against the defined privacy requ
 | P01 | 19 December 2026 | First public-facing draft derived from the private R03 engineering record. No new audit execution. |
 | P02 | 19 December 2026 | Standardised section numbering, cross-referenced the Gickup installation guide and added a reusable audit workflow. No new audit execution. |
 | P03 | 19 December 2026 | Added privacy recommendations and internal policy cross-references; improved Section 7.0 readability. No new audit execution. |
+| P04 | 19 December 2026 | Clarified command placeholders and substituted output, expanded the rationale for reusing existing resources, and revised the outcome-based section headings. No new audit execution. |
