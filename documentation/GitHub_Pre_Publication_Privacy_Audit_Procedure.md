@@ -80,7 +80,7 @@ Instead of installing or troubleshooting Git on Windows, I refreshed the existin
 
 If you already have an appropriate local mirror, consider reusing it. If not, an authorised clone may be a suitable alternative. Confirm the mirror is current before relying on it.
 
-## 5. Consolidated repository audit
+### 4.1 Consolidated repository audit
 
 PuTTY is the Windows terminal application; SSH (Secure Shell) is the connection protocol. The original session started on 18 December 2026 at 11:13:20. Connect to the DS1522+ using authorised credentials and Docker administrative access. Prerequisites: refreshed mirror, existing Gickup image, Docker, and correct repository path. The original session used:
 
@@ -208,7 +208,7 @@ No pattern matches or scan errors reported. Git fsck completed sufficiently for 
 
 **Lesson:** Consolidate repetitive checks and investigate the actual outstanding finding. Adapt the repository mount path and locally available image for another environment. Do not run the original command on a production host without permission. A student can use a disposable Git repository to explore commit history and pattern matching instead.
 
-## 6. Investigate the unexpected email result
+### 4.2 Investigate the unexpected email result
 
 Before reading the follow-up, consider whether one unclassified address proves a privacy breach. Would you repeat the entire audit, rewrite history, or examine the specific finding first?
 
@@ -240,7 +240,7 @@ Both permitted under the agreed policy. This was a targeted follow-up command, n
 
 No personal email was identified in the examined author/committer email fields. No history rewrite or further email investigation was required. Recognising the exact system address in a future classifier is a proposed improvement, not a tested change. An unexpected test result is not automatically evidence of a defect; a test may have an incomplete definition of acceptable results.
 
-## 7. Decide whether publication is justified
+## 5.0 Decide whether publication is justified
 
 The historical text scan reported no pattern matches or scan errors across the reachable history, and the targeted follow-up classified both email addresses as acceptable. A separate PDF and screenshot review was reported as satisfactory, but reproducible output for that review was not retained. Not every PDF illustration was inspected and local binary files were not compared with the GitHub copies.
 
@@ -261,7 +261,7 @@ The scan skipped binary files and did not cover every credential format, persona
 
 For future reuse, improve error handling, count successfully checked commits, check author and committer names locally, and recognise explicitly approved email addresses. These are proposed improvements, not tested features of the original command.
 
-## 8. Lessons to take into your own projects
+## 6. Lessons to take into your own projects
 
 | Experience | Engineering lesson |
 |---|---|
