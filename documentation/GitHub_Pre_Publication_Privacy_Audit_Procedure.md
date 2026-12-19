@@ -1,8 +1,8 @@
 # GitHub Pre-Publication Privacy Audit Procedure
 
-**Revision:** P04  
+**Revision:** P05  
 **Revision date:** 19 December 2026  
-**Status:** Draft for review — not approved for publication  
+**Status:** Publication candidate — pending final privacy audit  
 **Case study:** [GitHub Backup with Gickup](https://github.com/larry702/GitHub-Backup-with-Gickup), 18 December 2026
 
 ## 1.0 The objective
@@ -373,3 +373,4 @@ The stopping criterion is reasonable confidence against the defined privacy requ
 | P02 | 19 December 2026 | Standardised section numbering, cross-referenced the Gickup installation guide and added a reusable audit workflow. No new audit execution. |
 | P03 | 19 December 2026 | Added privacy recommendations and internal policy cross-references; improved Section 7.0 readability. No new audit execution. |
 | P04 | 19 December 2026 | Clarified command placeholders and substituted output, expanded the rationale for reusing existing resources, and revised the outcome-based section headings. No new audit execution. |
+| P05 | 19 December 2026 | Publication candidate; preserved author editorial changes from P04a and recorded successful documentation link verification as confirmed by the author. Final privacy audit pending. No new audit execution. |
