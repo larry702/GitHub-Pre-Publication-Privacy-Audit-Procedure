@@ -1,3 +1,283 @@
 # GitHub Pre-Publication Privacy Audit Procedure
 
-Documentation under development.
+**Revision:** P01  
+**Revision date:** 19 December 2026  
+**Status:** Draft for review — not approved for publication  
+**Case study:** [GitHub Backup with Gickup](https://github.com/larry702/GitHub-Backup-with-Gickup), 18 December 2026
+
+## 1. The objective
+
+Before making my Gickup repository public, I wanted reasonable confidence that its files and Git history did not disclose information I intended to keep private. The aim was not guaranteed anonymity or a forensic investigation.
+
+Books and theory provide a foundation, but practical experience, persistence and experimentation develop engineering judgement. This account follows a real investigation, including an unsuccessful approach and an unexpected result. Consider what you would do at each decision point before reading the decision made in the project.
+
+The commands and outputs below are drawn from the original investigation. Example directory paths and an account identifier have been substituted for publication privacy; these substitutions were not executed. Other proposed improvements are explicitly identified as untested. Do not copy commands blindly into a production environment.
+
+## 2. Decide what needs protecting
+
+| Information | Policy in this project |
+|---|---|
+| Public pseudonym, GitHub noreply addresses | Permitted |
+| Equipment models and sanitised configurations | Permitted |
+| Personal names, contact details and location | Private |
+| Actual internal addresses, credentials and identifying metadata | Private |
+
+Git history matters because deleting a sensitive value from the current version of a file does not necessarily remove it from earlier commits. Documents and screenshots also require separate review because text searches do not reliably examine binary content.
+
+The investigation was deliberately limited to proportionate checks, with no new paid services or unnecessary credentials.
+
+## 3. First attempt — Windows PowerShell
+
+**Objective:** Obtain a local repository mirror for inspection. The command requires Git to be available in the PowerShell session and authorised access to the repository. The original attempt used a standard non-administrator session.
+
+The first attempt was a temporary mirror clone, BEFORE the manual Gickup refresh. It was not a successful examination of the backup.
+
+```powershell
+$auditPath = Join-Path $env:TEMP (
+  'Gickup_Privacy_Audit_' + (Get-Date -Format 'yyyyMMdd_HHmmss')
+)
+
+git clone --mirror `
+  https://github.com/larry702/GitHub-Backup-with-Gickup.git `
+  $auditPath
+
+if ($LASTEXITCODE -eq 0) {
+  Write-Host "PASS: Repository cloned successfully" -ForegroundColor Green
+} else {
+  Write-Warning "Repository clone failed"
+}
+```
+
+### Actual results — original PowerShell transcript
+
+18 December 2026, 11:10:00; Windows PowerShell 5.1.26100.9818; standard non-administrator session. Sanitised extract: repeated errors and workstation identifiers omitted; line wrapping normalised.
+
+```text
+SESSION-CLASS:USER
+git : The term 'git' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:1 char:1
++ git clone --mirror `
++ ~~~
+    + CategoryInfo          : ObjectNotFound: (git:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+WARNING: Repository clone failed
+```
+
+### Interpretation and decision
+
+Git was unavailable to this PowerShell session. No GitHub connection or authentication was attempted by the clone. No mirror was created by it. Whether Git was absent or merely unavailable through PATH was not established and did not need investigation. 
+
+The objective was obtaining a usable repository mirror, not installing Git on Windows. Instead of investigating installation, PATH or authentication, reuse the existing Gickup mirror and Git inside its Docker image. Refresh the backup first. Do not repeat the failed Windows clone when a suitable mirror exists.
+
+
+**Lesson:** A technical failure does not automatically create a requirement to fix it. A future Windows implementation should check Git availability first; `$LASTEXITCODE` alone can retain an earlier native command's exit status after a command-not-found error. This improvement was not implemented or tested.
+
+**Try it yourself (suggested, not executed here):** In a standard PowerShell session, use `Get-Command git -ErrorAction SilentlyContinue` to check availability. Interpret the result before attempting a clone. If available, use your own disposable repository and temporary directory, not the original project's repository. No installation is required for the prerequisite check.
+
+## 4. Reuse an existing repository mirror
+
+Instead of installing or troubleshooting Git on Windows, I refreshed the existing Gickup backup using Synology DSM Task Scheduler. The existing Uptime Kuma monitor showed green, as reported at the time. This was evidence of the reported backup status, not proof that the intended commit was present. The commit was subsequently checked in the audit.
+
+If you already have an appropriate local mirror, consider reusing it. If not, an authorised clone may be a suitable alternative. Confirm the mirror is current before relying on it.
+
+## 5. Consolidated repository audit
+
+PuTTY is the Windows terminal application; SSH (Secure Shell) is the connection protocol. The original session started on 18 December 2026 at 11:13:20. Connect to the DS1522+ using authorised credentials and Docker administrative access. Prerequisites: refreshed mirror, existing Gickup image, Docker, and correct repository path. The original session used:
+
+```bash
+sudo -i
+cd /example/docker
+```
+
+A mistyped directory command preceded the successful `cd`; it did not affect the audit. A persistent root shell is not necessarily required; use only authorised privileges. Docker administrative access is powerful even with a read-only mount. Existing image supplies Git; container network disabled and repository mounted read-only. The image tag was already present; network isolation of the container does not prevent Docker itself pulling a missing image. Exact executed command (terminal prompts and wrapping removed):
+
+```bash
+sudo docker run --rm \
+  --network none \
+  --entrypoint /bin/sh \
+  -v /example/gickup/repositories/github.com/larry702/GitHub-Backup-with-Gickup.git:/repo:ro \
+  buddyspencer/gickup:sha-df88153 \
+  -c '
+    cd /repo || exit 1
+    export GIT_CONFIG_COUNT=1
+    export GIT_CONFIG_KEY_0=safe.directory
+    export GIT_CONFIG_VALUE_0=/repo
+
+    echo "=== REPOSITORY INTEGRITY ==="
+    git fsck --full || exit 1
+
+    echo "=== LATEST COMMIT ==="
+    git log -1 --format="%h | %cs | %s"
+
+    echo "=== COMMIT COUNT ==="
+    git rev-list --all --count
+
+    echo "=== CURRENT FILES ==="
+    git ls-tree -r --name-only HEAD
+
+    echo "=== AUTHOR PRIVACY ==="
+    git log --all --format="%ae%n%ce" |
+      sort -u |
+      awk "
+        /@users\.noreply\.github\.com$/ {safe++; next}
+        {other++}
+        END {
+          print \"GitHub noreply addresses:\", safe+0
+          print \"Other addresses:\", other+0
+        }
+      "
+
+    echo "=== HISTORICAL PRIVACY SCAN ==="
+
+    scan() {
+      printf "\n--- %s ---\n" "$1"
+      git rev-list --all |
+        while read -r commit; do
+          git grep -I -l -i -E "$2" "$commit" --
+          result=$?
+          if [ "$result" -gt 1 ]; then
+            echo "SCAN ERROR: $commit"
+          fi
+        done |
+        sed -E "s/^[0-9a-f]{40}://" |
+        sort -u
+    }
+
+    scan "Possible GitHub credentials" \
+      "gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}"
+
+    scan "Possible private keys" \
+      "BEGIN ([A-Z]+ )*PRIVATE KEY"
+
+    scan "Possible internal IP addresses" \
+      "(192\.168|10\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}"
+
+    scan "Possible heartbeat URLs" \
+      "/api/push/[A-Za-z0-9_-]{8,}"
+
+    scan "Possible email addresses" \
+      "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+
+    echo
+    echo "=== SCAN COMPLETE ==="
+  '
+```
+
+### Actual results
+
+```text
+=== REPOSITORY INTEGRITY ===
+=== LATEST COMMIT ===
+6af5696 | 2026-12-18 | Update documentation directory README to R02
+=== COMMIT COUNT ===
+25
+=== CURRENT FILES ===
+README.md
+configuration/conf.yml
+configuration/docker-compose-gickup.yml
+documentation/Gickup_Installation_User_Guide_P01.pdf
+documentation/GitHub_Repository_Backup_Recovery_Gickup.md
+documentation/README.md
+images/README.md
+images/uptime_kuma_status_page.png
+scripts/gickup_backup.sh
+scripts/gickup_repository_backup.sh
+scripts/gickup_restore.sh
+=== AUTHOR PRIVACY ===
+GitHub noreply addresses: 1
+Other addresses: 1
+=== HISTORICAL PRIVACY SCAN ===
+
+--- Possible GitHub credentials ---
+
+--- Possible private keys ---
+
+--- Possible internal IP addresses ---
+
+--- Possible heartbeat URLs ---
+
+--- Possible email addresses ---
+
+=== SCAN COMPLETE ===
+```
+
+No pattern matches or scan errors reported. Git fsck completed sufficiently for subsequent steps to run. Email classification required REVIEW, not a confirmed privacy failure. The count is unique author/committer email addresses, not commits. The 11-file inventory describes HEAD only; the pattern scan traverses reachable commits and skips binary files. The completion banner is not proof of every scan succeeding.
+
+**Decision:** Investigate only the unclassified email address. Do not repeat the full audit or rewrite history without identifying a material concern.
+
+
+**Lesson:** Consolidate repetitive checks and investigate the actual outstanding finding. Adapt the repository mount path and locally available image for another environment. Do not run the original command on a production host without permission. A student can use a disposable Git repository to explore commit history and pattern matching instead.
+
+## 6. Investigate the unexpected email result
+
+Before reading the follow-up, consider whether one unclassified address proves a privacy breach. Would you repeat the entire audit, rewrite history, or examine the specific finding first?
+
+Exact executed command:
+
+```bash
+sudo docker run --rm \
+  --network none \
+  --entrypoint /bin/sh \
+  -v /example/gickup/repositories/github.com/larry702/GitHub-Backup-with-Gickup.git:/repo:ro \
+  buddyspencer/gickup:sha-df88153 \
+  -c '
+    git -c safe.directory=/repo -C /repo \
+      log --all --format="%ae%n%ce" |
+      sort -u
+  '
+```
+
+User returned:
+
+```text
+[account-id]+larry702@users.noreply.github.com
+noreply@github.com
+```
+
+Both permitted under the agreed policy. This was a targeted follow-up command, not a modified and rerun consolidated audit. The original classifier only recognised the users.noreply.github.com domain and therefore counted GitHub's system address as Other. No personal email found in these fields. For future use recognise the exact system address too. Do not print unknown addresses into a shareable report; inspect locally.
+
+### Decision and lesson
+
+No personal email was identified in the examined author/committer email fields. No history rewrite or further email investigation was required. Recognising the exact system address in a future classifier is a proposed improvement, not a tested change. An unexpected test result is not automatically evidence of a defect; a test may have an incomplete definition of acceptable results.
+
+## 7. Decide whether publication is justified
+
+The historical text scan reported no pattern matches or scan errors across the reachable history, and the targeted follow-up classified both email addresses as acceptable. A separate PDF and screenshot review was reported as satisfactory, but reproducible output for that review was not retained. Not every PDF illustration was inspected and local binary files were not compared with the GitHub copies.
+
+The MIT licence and an updated engineering record were committed after the 25-commit scan. The repository was subsequently made public, as confirmed by the author. A repeat scan of the final publication revision is not established by the retained evidence. This is an important limitation, not evidence that the later commits contained private information.
+
+### Checklist for future publication
+
+- Confirm the mirror represents the intended publication revision.
+- Check repository integrity, current files, reachable history and author/committer identity fields.
+- Review findings locally; do not share raw secrets or identifying output.
+- Review documents, screenshots and relevant GitHub-hosted material separately.
+- Review any changes made after the audit before publication.
+- Resolve material findings, record incomplete checks and explicitly accept remaining limitations before changing visibility.
+
+### What the original audit could not establish
+
+The scan skipped binary files and did not cover every credential format, personal name, public IP address or location. Locally reachable refs may not represent all GitHub-hosted material, such as issues, discussions, wikis and release assets. The original shell pipelines did not reliably propagate every possible failure; the completion banner is not proof of full coverage. The original classifier also did not recognise the exact GitHub system email address.
+
+For future reuse, improve error handling, count successfully checked commits, check author and committer names locally, and recognise explicitly approved email addresses. These are proposed improvements, not tested features of the original command.
+
+## 8. Lessons to take into your own projects
+
+| Experience | Engineering lesson |
+|---|---|
+| Git was unavailable in PowerShell | A technical failure does not automatically need fixing if another suitable route meets the objective. |
+| Existing Gickup mirror and Docker image were reused | Check what you already have before introducing new tools. |
+| Multiple checks were consolidated | Reduce repetitive effort while retaining meaningful evidence. |
+| One email address was unclassified | Investigate an unexpected result before assuming a defect. |
+| The investigation had limitations | Distinguish what was verified from what was assumed. |
+
+Try the prerequisite check in Section 3 on your own computer. If Git is available, a disposable local repository with invented, non-sensitive test data can be used to explore history and email metadata. This is a suggested exercise, not an additional test performed during the original investigation. Different environments may require different commands and permissions.
+
+Persistence does not mean pursuing every possible technical problem. It means continuing towards the original objective, experimenting where useful, and recognising when the available evidence is sufficient to make a proportionate decision.
+
+## Revision history
+
+| Revision | Date | Description |
+|---|---|---|
+| P01 | 19 December 2026 | First public-facing draft derived from the private R03 engineering record. No new audit execution. |
+
