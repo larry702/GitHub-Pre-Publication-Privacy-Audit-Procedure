@@ -1,11 +1,11 @@
 # GitHub Pre-Publication Privacy Audit Procedure
 
-**Revision:** P01  
+**Revision:** P02  
 **Revision date:** 19 December 2026  
 **Status:** Draft for review — not approved for publication  
 **Case study:** [GitHub Backup with Gickup](https://github.com/larry702/GitHub-Backup-with-Gickup), 18 December 2026
 
-## 1. The objective
+## 1.0 The objective
 
 Before making my Gickup repository public, I wanted reasonable confidence that its files and Git history did not disclose information I intended to keep private. The aim was not guaranteed anonymity or a forensic investigation.
 
@@ -13,7 +13,7 @@ Books and theory provide a foundation, but practical experience, persistence and
 
 The commands and outputs below are drawn from the original investigation. Example directory paths and an account identifier have been substituted for publication privacy; these substitutions were not executed. Other proposed improvements are explicitly identified as untested. Do not copy commands blindly into a production environment.
 
-## 2. Decide what needs protecting
+## 2.0 Decide what needs protecting
 
 | Information | Policy in this project |
 |---|---|
@@ -26,7 +26,7 @@ Git history matters because deleting a sensitive value from the current version 
 
 The investigation was deliberately limited to proportionate checks, with no new paid services or unnecessary credentials.
 
-## 3. First attempt (it failed) — Windows PowerShell
+## 3.0 First attempt (it failed) — Windows PowerShell
 
 **Objective:** Obtain a local repository mirror for inspection. The command requires Git to be available in the PowerShell session and authorised access to the repository. The original attempt used a standard non-administrator session.
 
@@ -74,11 +74,13 @@ The objective was obtaining a usable repository mirror, not installing Git on Wi
 
 **Try it yourself (suggested, not executed here):** In a standard PowerShell session, use `Get-Command git -ErrorAction SilentlyContinue` to check availability. Interpret the result before attempting a clone. If available, use your own disposable repository and temporary directory, not the original project's repository. No installation is required for the prerequisite check.
 
-## 4. Reuse an existing repository mirror (success)
+## 4.0 Reuse an existing repository mirror (success)
 
 Instead of installing or troubleshooting Git on Windows, I refreshed the existing Gickup backup using Synology DSM Task Scheduler. The existing Uptime Kuma monitor showed green, as reported at the time. This was evidence of the reported backup status, not proof that the intended commit was present. The commit was subsequently checked in the audit.
 
 If you already have an appropriate local mirror, consider reusing it. If not, an authorised clone may be a suitable alternative. Confirm the mirror is current before relying on it.
+
+For details of how the local mirror was established and maintained, refer to the [Gickup Installation User Guide](https://github.com/larry702/GitHub-Backup-with-Gickup/blob/main/documentation/Gickup_Installation_User_Guide_P01.pdf), particularly Chapter 08 — DSM Task Scheduler, which describes scheduled repository retrieval and local backup tasks. Gickup is not a prerequisite for this audit; an equivalent local Git repository containing the intended history can be used.
 
 ### 4.1 Consolidated repository audit
 
@@ -163,7 +165,7 @@ sudo docker run --rm \
   '
 ```
 
-### Actual results
+#### Actual results
 
 ```text
 === REPOSITORY INTEGRITY ===
@@ -236,11 +238,11 @@ noreply@github.com
 
 Both permitted under the agreed policy. This was a targeted follow-up command, not a modified and rerun consolidated audit. The original classifier only recognised the users.noreply.github.com domain and therefore counted GitHub's system address as Other. No personal email found in these fields. For future use recognise the exact system address too. Do not print unknown addresses into a shareable report; inspect locally.
 
-### Decision and lesson
+#### Decision and lesson
 
 No personal email was identified in the examined author/committer email fields. No history rewrite or further email investigation was required. Recognising the exact system address in a future classifier is a proposed improvement, not a tested change. An unexpected test result is not automatically evidence of a defect; a test may have an incomplete definition of acceptable results.
 
-## 5. Decide whether publication is justified
+## 5.0 Decide whether publication is justified
 
 The historical text scan reported no pattern matches or scan errors across the reachable history, and the targeted follow-up classified both email addresses as acceptable. A separate PDF and screenshot review was reported as satisfactory, but reproducible output for that review was not retained. Not every PDF illustration was inspected and local binary files were not compared with the GitHub copies.
 
@@ -261,7 +263,7 @@ The scan skipped binary files and did not cover every credential format, persona
 
 For future reuse, improve error handling, count successfully checked commits, check author and committer names locally, and recognise explicitly approved email addresses. These are proposed improvements, not tested features of the original command.
 
-## 6. Lessons to take into your own projects
+## 6.0 Lessons to take into your own projects
 
 | Experience | Engineering lesson |
 |---|---|
@@ -275,9 +277,25 @@ Try the prerequisite check in Section 3 on your own computer. If Git is availabl
 
 Persistence does not mean pursuing every possible technical problem. It means continuing towards the original objective, experimenting where useful, and recognising when the available evidence is sufficient to make a proportionate decision.
 
+## 7.0 Applying the procedure to your own repository
+
+The original investigation used Synology and Gickup because they were already available. The following reusable workflow does not require either. It is a proposed adaptation of the original investigation, not a separately executed audit.
+
+1. **Define your privacy requirements.** Decide which identities, addresses, credentials and other information may be published and which must remain private.
+2. **Obtain a current local copy.** Reuse a suitable mirror or create an authorised mirror clone using Git. For example, in a terminal with Git installed, run `git clone --mirror <repository-url> audit.git` (replace the placeholder with your repository URL). Keep the copy private and use existing authorised authentication; never embed credentials in the URL. Enter the mirror directory before running Git commands.
+3. **Verify the copy.** Use `git fsck --full`, `git log -1 --format="%h | %cs | %s"`, `git rev-list --all --count` and `git ls-tree -r --name-only HEAD`. Compare the commit and relevant refs with the intended publication state. Stop and investigate integrity errors or missing history.
+4. **Review identity and historical content.** Inspect author and committer names and emails locally using `git log --all --format="%an <%ae> | %cn <%ce>"`. Adapt the historical pattern checks in Section 4.1 to your environment and privacy policy. The Docker wrapper is specific to the original environment; the Git checks themselves can run wherever suitable Git and shell tools are available. Do not treat an empty result as proof of complete coverage; investigate errors and review matches privately.
+5. **Review material outside the text scan.** Inspect documents, screenshots, binary files and relevant GitHub-hosted content separately, including metadata where appropriate.
+6. **Resolve findings and verify the final revision.** Investigate unexpected results before deciding on corrective action. If a real credential is exposed, revoke or rotate it; removing it from a file alone is insufficient. Recheck affected material and any changes made since the audit.
+7. **Make and record the publication decision.** Record the revision examined, checks performed, outstanding limitations and acceptance decision. Keep raw sensitive evidence private. Do not publish while material privacy concerns remain unresolved.
+
+For a first experiment, use a disposable repository containing invented test data rather than real credentials or personal information. Add a harmless marker, commit it, remove it in a later commit, and examine whether a history search still finds it. This illustrates why reviewing only the current files is insufficient. This exercise is suggested, not a test performed during the original investigation.
+
+The stopping criterion is reasonable confidence against the defined privacy requirements, with material findings resolved and remaining limitations understood — not guaranteed anonymity.
+
 ## Revision history
 
 | Revision | Date | Description |
 |---|---|---|
 | P01 | 19 December 2026 | First public-facing draft derived from the private R03 engineering record. No new audit execution. |
-
+| P02 | 19 December 2026 | Standardised section numbering, cross-referenced the Gickup installation guide and added a reusable audit workflow. No new audit execution. |
