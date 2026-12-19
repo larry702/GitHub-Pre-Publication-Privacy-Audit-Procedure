@@ -240,7 +240,7 @@ Both permitted under the agreed policy. This was a targeted follow-up command, n
 
 No personal email was identified in the examined author/committer email fields. No history rewrite or further email investigation was required. Recognising the exact system address in a future classifier is a proposed improvement, not a tested change. An unexpected test result is not automatically evidence of a defect; a test may have an incomplete definition of acceptable results.
 
-## 5.0 Decide whether publication is justified
+## 5. Decide whether publication is justified
 
 The historical text scan reported no pattern matches or scan errors across the reachable history, and the targeted follow-up classified both email addresses as acceptable. A separate PDF and screenshot review was reported as satisfactory, but reproducible output for that review was not retained. Not every PDF illustration was inspected and local binary files were not compared with the GitHub copies.
 
